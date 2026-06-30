@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>KabArt Data Katalog </title>
+    <!-- Ant Design CSS (CDN) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/antd/4.24.15/antd.min.css" />
+    <style>
+        /* GENEL STİL */
+        body {
+            background-color: #f0f2f5;
+            margin: 0;
+            font-family: -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .header {
+            background: #001529;
+            height: 64px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-left: 3px solid #1890ff;
+            padding-left: 10px;
+        }
+
+        /* ANA DÜZEN */
+        .wrapper {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* SOL PANEL: SEÇİLENLER */
+        .sider {
+            width: 350px;
+            background: white;
+            border-right: 1px solid #e8e8e8;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sider-header {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafafa;
+        }
+
+        .sider-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        /* SAĞ PANEL: DETAY */
+        .main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: #f0f2f5;
+        }
+
+        .info-card {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        /* LİSTE ELEMANLARI */
+        .selected-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: 0.2s;
+            border-radius: 4px;
+        }
+
+        .selected-item:hover {
+            background: #e6f7ff;
+        }
+
+        .selected-item.active {
+            background: #bae7ff;
+        }
+
+        /* BADGE */
+        .badge {
+            background: #1890ff;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        /* MODAL STYLES */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            background: white;
+            width: 800px;
+            height: 600px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .modal-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            color: #595959;
+            background: #fafafa;
+            border-bottom: 2px solid transparent;
+            transition: 0.2s;
+        }
+
+        .tab.active {
+            color: #1890ff;
+            border-bottom-color: #1890ff;
+            background: white;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* SEARCH & LIST ITEMS */
+        .list-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .list-row:hover {
+            background: #fafafa;
+        }
+
+        .btn-qty {
+            border: 1px solid #d9d9d9;
+            background: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-qty:hover {
+            border-color: #40a9ff;
+            color: #40a9ff;
+        }
+
+        /* ACCORDION (KATALOG) */
+        .acc-header {
+            padding: 10px;
+            background: #f5f5f5;
+            border: 1px solid #d9d9d9;
+            margin-top: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+
+        /* WIZARD STYLES */
+        .step-indicator {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            cursor: pointer;
+            border-bottom: 3px solid #f0f0f0;
+            background: #fafafa;
+            transition: all 0.25s;
+            color: #999;
+        }
+
+        .step-indicator:hover {
+            background: #fff7e6;
+            border-bottom-color: #d4b185;
+        }
+
+        .step-indicator.active {
+            border-bottom-color: #874d00;
+            background: #fff;
+            color: #874d00;
+        }
+
+        .step-number {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .step-label {
+            font-size: 11px;
+        }
+
+        .step-content {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .step-content.active {
+            display: flex;
+            /* Removed !important to allow JS toggling */
+        }
+
+
+
+        /* WIZARD PROGRESS */
+        .step-indicators {
+            display: flex;
+            background: #fff;
+            padding: 20px 40px;
+            border-bottom: 1px solid #f0f0f0;
+            justify-content: center;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            opacity: 0.5;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .step-item.active {
+            opacity: 1;
+        }
+
+        .step-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #eee;
+            color: #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+            border: 2px solid #ddd;
+        }
+
+        .step-item.active .step-circle {
+            background: #7f5539;
+            color: #fff;
+            border-color: #7f5539;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .step-line {
+            width: 60px;
+            height: 2px;
+            background: #eee;
+            margin: 0 20px;
+        }
+
+        /* METHOD SELECTION (Landing Page) */
+        .method-container {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            padding: 20px;
+        }
+
+        .method-card {
+            width: 200px;
+            height: 220px;
+            border: 2px solid #eee;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: #fff;
+        }
+
+        .method-card:hover {
+            border-color: #a68a64;
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(166, 138, 100, 0.15);
+        }
+
+        .method-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #a68a64;
+        }
+
+        .method-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #5c3a21;
+        }
+
+        .method-desc {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            margin-top: 10px;
+            padding: 0 15px;
+        }
+
+        /* BACK BUTTON IN STEP 1 */
+        .back-to-method {
+            cursor: pointer;
+            color: #7f5539;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 13px;
+            width: fit-content;
+        }
+
+        .back-to-method:hover {
+            text-decoration: underline;
+        }
+
+        /* FEATURE CARD - CLEAN DESIGN */
+        .feature-card {
+            background: #fff;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+            /* Compact padding */
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            /* Horizontal alignment */
+            gap: 15px;
+            margin-bottom: 8px;
+            min-height: auto;
+            /* Force auto height */
+        }
+
+        .feature-card:hover {
+            border-color: #a68a64;
+            background: #fffcf7;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-card.selected {
+            border-color: #7f5539;
+            background: #fff7e6;
+        }
+
+        .feature-icon-box {
+            width: 32px;
+            height: 32px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7f5539;
+            font-weight: bold;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .feature-card.selected .feature-icon-box {
+            background: #7f5539;
+            color: #fff;
+        }
+
+        /* CATALOG STYLES */
+        .catalog-category-card {
+            background: #fff;
+            border: 2px solid #eee;
+            /* Thicker border */
+            border-left: 4px solid #a68a64;
+            padding: 12px;
+            /* Reduced padding */
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            color: #5c3a21;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .catalog-category-card:hover {
+            background: #fffcf7;
+            border-color: #d4b185;
+            transform: translateX(4px);
+        }
+
+        .catalog-item-card {
+            background: #fbf7f0;
+            /* Light beige background as requested */
+            border: 2px solid #eaddcf;
+            /* Distinct border */
+            padding: 10px;
+            /* Compact padding */
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .catalog-item-card:hover {
+            background: #fff;
+            border-color: #a68a64;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            /* Stronger shadow */
+        }
+
+        .catalog-header-bar {
+            background: #fff7e6;
+            color: #5c3a21;
+            font-weight: bold;
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #e6d3c3;
+            /* Non-clickable look */
+            cursor: default;
+            font-size: 14px;
+        }
+
+        .catalog-back-btn {
+            font-size: 13px;
+            color: #7f5539;
+            cursor: pointer;
+            margin-bottom: 10px;
+            display: inline-flex;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .catalog-back-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* ATTRIBUTE CARD */
+        .attribute-card {
+            border: 2px solid #f0f0f0;
+            /* Distinct border */
+            padding: 12px;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .attribute-card:hover {
+            border-color: #a68a64;
+        }
+
+        .attribute-card .attr-title {
+            font-weight: 600;
+            color: #5c3a21;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ÜST BAR -->
+    <div class="header">
+        <div class="logo" style="cursor: pointer;" onclick="window.location.reload()">KABART |</div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <span onclick="openReadme()"
+                style="cursor: pointer; font-weight: bold; color: #a68a64; margin-right: 15px;">Hakkında / Nasıl
+                Kullanılır?</span>
+            <span style="color: #d9d9d9; font-weight: bold;">Kullanıcı Paneli</span>
+            <div
+                style="width: 32px; height: 32px; background: #7f5539; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                👤</div>
+        </div>
+    </div>
+    <!-- ANA İÇERİK -->
+    <div class="wrapper">
+        <!-- SOL PANEL -->
+        <div class="sider">
+            <div class="sider-header"><span style="color: #7f5539; font-weight: bold;">SEÇİMLERİM</span>
+                <div style="display:flex; gap:5px;"><button class="ant-btn ant-btn-sm" onclick="exportData('json')"
+                        title="JSON Olarak İndir">💾</button><button class="ant-btn ant-btn-primary ant-btn-sm"
+                        onclick="openModal()">+Ekle</button>
+                </div>
+            </div>
+            <div id="selectionList" class="sider-content">
+                <p style="color: #999; text-align: center; margin-top: 20px;">Henüz seçim yapılmadı.</p>
+            </div>
+        </div>
+        <!-- DETAY ALANI -->
+        <div class="main">
+            <div id="detailView" class="info-card">
+                <h2 style="color: #ccc;">Seçim Yapınız</h2>
+                <p>Detaylarını görmek için soldaki listeden bir öğeye tıklayın.</p>
+            </div>
+        </div>
+    </div>
+    <!-- MODAL (DÜZENLEME PENCERESİ) -->
+    <div id="editModal" class="modal-overlay">
+        <div class="modal" style="height: 600px; display:flex; flex-direction:column;">
+            <div class="modal-header">
+                Veri Ekleme Sihirbazı
+                <span onclick="closeModal()" style="cursor: pointer; font-size: 24px;">×</span>
+            </div>
+
+            <!-- ADIM GÖSTERGELERİ (2 ADIM) -->
+            <div class="step-indicators">
+                <div class="step-item active" id="indicator-1">
+                    <div class="step-circle">1</div>
+                    <div class="step-title">Seçim</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-item" id="indicator-2">
+                    <div class="step-circle">2</div>
+                    <div class="step-title">Nitelikler</div>
+                </div>
+            </div>
+
+            <div class="modal-body" style="flex:1; overflow:hidden; position:relative;">
+
+                <!-- ADIM 1: SEÇİM (Method Selection -> View) -->
+                <div id="step1" class="step-content active" style="height:100%; display:flex; flex-direction:column;">
+
+                    <!-- 1.A: METHOD SELECTION SCREEN -->
+                    <div id="methodSelection" class="method-container">
+                        <div class="method-card" onclick="selectMethod('search')">
+                            <div class="method-icon">🔍</div>
+                            <div class="method-title">İsimle Ara</div>
+                            <div class="method-desc">Nitelik adı veya kodu yazarak hızlıca bul.</div>
+                        </div>
+                        <div class="method-card" onclick="selectMethod('catalog')">
+                            <div class="method-icon">📂</div>
+                            <div class="method-title">Katalog</div>
+                            <div class="method-desc">Klasör yapısında gezinerek seçim yap.</div>
+                        </div>
+                    </div>
+
+                    <!-- 1.B: CONTENT VIEW (Search or Catalog) -->
+                    <div id="methodContent"
+                        style="display:none; flex:1; flex-direction:column; overflow:hidden; padding:20px;">
+                        <div class="back-to-method" onclick="resetMethod()">← Yöntem Seçimine Dön</div>
+
+                        <!-- Search View -->
+                        <div id="view-search" style="display:none; flex-direction:column; height:100%;">
+                            <input type="text" id="searchInput" class="ant-input" placeholder="Yazmaya başlayın..."
+                                style="width: 100%; padding: 15px; border-radius:8px; border:1px solid #ddd; font-size:16px; margin-bottom:15px;"
+                                oninput="handleSearch(this.value)">
+                            <div id="cardGrid"
+                                style="flex:1; overflow-y:auto; display:grid; grid-template-columns: 1fr; gap:10px;">
+                            </div>
+                        </div>
+
+                        <!-- Catalog View -->
+                        <div id="view-catalog" style="display:none; flex:1; overflow-y:auto;">
+                            <div id="catalogTree"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ADIM 2: NİTELİKLER (Eski Step 3) -->
+                <div id="step2" class="step-content" style="overflow-y: auto; padding:20px;">
+                    <div id="attributeSelection" style="max-width: 800px; margin: 0 auto; width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- ALT BAR -->
+            <div
+                style="padding: 20px; border-top: 1px solid #f0f0f0; background: #fff; display:flex; justify-content: space-between; align-items:center;">
+                <button class="ant-btn" onclick="closeModal()" style="color:#999;">İptal</button>
+                <div>
+                    <button class="ant-btn" id="prevBtn" style="margin-right: 10px; display:none;"
+                        onclick="previousStep()">Geri</button>
+                    <button class="ant-btn ant-btn-primary" id="nextBtn" onclick="nextStep()"
+                        style="min-width:120px;">Devam Et</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- README MODAL (HAKKINDA / NASIL KULLANILIR) -->
+    <div id="readmeModal" class="modal-overlay">
+        <div class="modal" style="height: 700px; width: 900px; display:flex; flex-direction:column;">
+            <div class="modal-header" style="background: #fdfdfd;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:24px;">📚</span>
+                    <div>
+                        <div style="font-weight:bold; font-size:18px;">Proje Hakkında & Kullanım Kılavuzu</div>
+                        <div style="font-size:12px; color:#999;">KabArt Data Katalog</div>
+                    </div>
+                </div>
+                <span onclick="closeReadme()" style="cursor: pointer; font-size: 24px;">×</span>
+            </div>
+
+            <div class="modal-body" style="padding: 30px; overflow-y: auto; line-height: 1.6; color: #333;">
+                <div style="margin-top:30px;">
+                    <!-- Sol Kolon: Nasıl Kullanılır -->
+                    <div style="background: #fafafa; padding: 20px; border-radius: 8px; border: 1px solid #eee;">
+                        <h4 style="color: #1890ff; display:flex; align-items:center; gap:8px;">
+                            Nasıl Kullanılır?
+                        </h4>
+                        <ol style="padding-left: 20px; margin-top: 15px;">
+                            <li style="margin-bottom: 10px;">
+                                <strong>Veri Ekleme:</strong> Sol paneldeki <span
+                                    style="background:#1890ff; color:white; padding:2px 6px; border-radius:4px; font-size:11px;">+Ekle</span>
+                                butonuna tıklayarak sihirbazı başlatın.
+                            </li>
+                            <li style="margin-bottom: 10px;">
+                                <strong>Özellik Seçimi:</strong>
+                                <ul>
+                                    <li><em>İsimle Ara:</em> Hedef özellik adını yazarak hızlıca bulun.</li>
+                                    <li><em>Katalog:</em> Klasör yapısı içinde gezinerek seçin.</li>
+                                </ul>
+                            </li>
+                            <li style="margin-bottom: 10px;">
+                                <strong>Nitelik Belirleme:</strong> Seçtiğiniz özelliğe ait nitelikleri (örneğin;
+                                yükseklik, tür, tarih vb.) işaretleyin.
+                            </li>
+                            <li>
+                                <strong>Dışa Aktarma:</strong> Seçimlerinizi tamamladıktan sonra <span
+                                    style="background:#fff; border:1px solid #ccc; padding:2px 6px; border-radius:4px; font-size:11px;">💾</span>
+                                butonu ile JSON formatında indirin.
+                            </li>
+                        </ol>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <div class="modal-footer" style="padding: 15px 30px; border-top: 1px solid #f0f0f0; text-align: right;">
+                <button class="ant-btn ant-btn-primary" onclick="closeReadme()">Anlaşıldı, Teşekkürler</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATA SOURCE -->
+    <script src="dgim_data.js"></script>
+    <script>
+        // --- DATA & STATE ---
+        let allFeatures = [];
+        let selections = new Map();
+
+        let currentStep = 1;
+        let selectedFeatureId = null;
+        let activeMethod = null; // 'search' or 'catalog' or null
+
+        window.onload = function () {
+            if (typeof dgimData === 'undefined') {
+                alert("dgim_data.js bulunamadı!");
+                return;
+            }
+            processData(dgimData);
+            loadSelections();
+        };
+
+        function processData(data) {
+            if (data.nodes) {
+                data.nodes.forEach(node => {
+                    if (node.leafs) {
+                        node.leafs.forEach(leaf => {
+                            if (leaf.featureTypes) {
+                                leaf.featureTypes.forEach(ft => {
+                                    ft._parentLeaf = leaf.title || leaf.name;
+                                    ft._parentNode = node.title || node.name;
+                                    allFeatures.push(ft);
+                                });
+                            }
+                        });
+                    }
+                });
+            }
+            renderCatalog(); // Pre-render catalog
+        }
+
+        // --- WIZARD NAVIGATION ---
+        function openModal() {
+            document.getElementById('editModal').style.display = 'flex';
+            currentStep = 1;
+            selectedFeatureId = null;
+            currentCatalogNode = null; // Reset catalog navigation
+            resetMethod();
+            updateStepUI();
+        }
+
+        function closeModal() { document.getElementById('editModal').style.display = 'none'; }
+
+        function selectMethod(method) {
+            activeMethod = method;
+            document.getElementById('methodSelection').style.display = 'none';
+            document.getElementById('methodContent').style.display = 'flex';
+
+            document.getElementById('view-search').style.display = method === 'search' ? 'flex' : 'none';
+            document.getElementById('view-catalog').style.display = method === 'catalog' ? 'block' : 'none';
+
+            if (method === 'search') {
+                document.getElementById('searchInput').focus();
+                renderCardGrid(); // Show empty or previous results
+            }
+        }
+
+        function resetMethod() {
+            activeMethod = null;
+            document.getElementById('methodSelection').style.display = 'flex';
+            document.getElementById('methodContent').style.display = 'none';
+            // Clear selections if needed? No, keep it fluid.
+        }
+
+        function nextStep() {
+            if (currentStep === 1) {
+                if (!selectedFeatureId) { alert('Lütfen bir özellik seçin!'); return; }
+                currentStep = 2;
+                renderAttributeStep();
+            } else if (currentStep === 2) {
+                saveFinalSelection();
+                closeModal();
+            }
+            updateStepUI();
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepUI();
+            }
+        }
+
+        function updateStepUI() {
+            // Header Indicators
+            document.querySelectorAll('.step-item').forEach(el => el.classList.remove('active'));
+            for (let i = 1; i <= currentStep; i++) {
+                document.getElementById(`indicator-${i}`).classList.add('active');
+            }
+
+            // Content Visibility - EXPLICIT MANAGEMENT
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+
+            if (currentStep === 1) {
+                step1.classList.add('active');
+                step2.classList.remove('active');
+                step1.style.display = 'flex';
+                step2.style.display = 'none';
+            } else {
+                step1.classList.remove('active');
+                step2.classList.add('active');
+                step1.style.display = 'none';
+                step2.style.display = 'flex';
+            }
+
+            // Buttons
+            const btnPrev = document.getElementById('prevBtn');
+            const btnNext = document.getElementById('nextBtn');
+
+            btnPrev.style.display = currentStep > 1 ? 'inline-block' : 'none';
+
+            if (currentStep === 2) btnNext.innerText = '✓ Kaydet';
+            else btnNext.innerText = 'Devam Et';
+        }
+
+        // --- STEP 1 LOGIC ---
+        function handleSearch(val) {
+            const grid = document.getElementById('cardGrid');
+            grid.innerHTML = '';
+            const term = val.toLowerCase().trim();
+
+            if (term.length === 0) {
+                grid.innerHTML = '<div style="color:#999; text-align:center; padding:20px;">Aramak için yazmaya başlayın...</div>';
+                return;
+            }
+
+            const results = allFeatures.filter(f => f.name.toLowerCase().includes(term) || f.dfdd.toLowerCase().includes(term));
+
+            if (results.length === 0) {
+                grid.innerHTML = '<div style="color:#999; text-align:center; padding:20px;">Sonuç bulunamadı.</div>';
+                return;
+            }
+
+            results.slice(0, 50).forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'feature-card';
+                if (selectedFeatureId === item.id) el.classList.add('selected');
+
+                // Icon based on geometry simply
+                let icon = '📍';
+                if (item.geometry && item.geometry.includes('S')) icon = '📐';
+                else if (item.geometry && item.geometry.includes('C')) icon = '📏';
+
+                el.innerHTML = `
+                    <div class="feature-icon-box">${icon}</div>
+                    <div style="flex:1;">
+                        <div style="font-weight:600; color:#333;">${item.name}</div>
+                        <div style="font-size:11px; color:#888;">${item.dfdd}</div>
+                        <div style="font-size:10px; color:#a68a64;">${item._parentNode} > ${item._parentLeaf}</div>
+                    </div>
+                `;
+                el.onclick = () => {
+                    selectedFeatureId = item.id;
+                    handleSearch(document.getElementById('searchInput').value); // Re-render to show selection
+                };
+                grid.appendChild(el);
+            });
+        }
+
+        // --- CATALOG LOGIC (Drill-down) ---
+        let currentCatalogNode = null; // Stores the active 'Category' (Node)
+
+        function renderCatalog() {
+            const container = document.getElementById('catalogTree');
+            container.innerHTML = '';
+
+            if (!dgimData.nodes) return;
+
+            // ROOT VIEW: List Categories
+            if (!currentCatalogNode) {
+                dgimData.nodes.forEach(node => {
+                    const card = document.createElement('div');
+                    card.className = 'catalog-category-card';
+                    card.innerHTML = `<span>${node.name}</span> <span style="font-size:12px; color:#a68a64;">›</span>`;
+                    card.onclick = () => {
+                        currentCatalogNode = node;
+                        renderCatalog(); // Re-render to show node view
+                    };
+                    container.appendChild(card);
+                });
+            }
+            // NODE VIEW: Show Category Header + Items
+            else {
+                // Back Button
+                const backBtn = document.createElement('div');
+                backBtn.className = 'catalog-back-btn';
+                backBtn.innerHTML = '← Kategorilere Dön';
+                backBtn.onclick = () => {
+                    currentCatalogNode = null;
+                    renderCatalog();
+                };
+                container.appendChild(backBtn);
+
+                // Static Header (Non-clickable toggle)
+                const header = document.createElement('div');
+                header.className = 'catalog-header-bar';
+                header.innerText = currentCatalogNode.name;
+                container.appendChild(header);
+
+                // Items List
+                if (currentCatalogNode.leafs) {
+                    currentCatalogNode.leafs.forEach(leaf => {
+                        // Leaf Title (Optional, keeping it clean)
+                        if (leaf.title || leaf.name) {
+                            const leafTitle = document.createElement('div');
+                            leafTitle.style.fontSize = '12px';
+                            leafTitle.style.fontWeight = 'bold';
+                            leafTitle.style.color = '#a68a64';
+                            leafTitle.style.marginBottom = '4px';
+                            leafTitle.style.marginTop = '10px';
+                            leafTitle.innerText = leaf.title || leaf.name;
+                            container.appendChild(leafTitle);
+                        }
+
+                        if (leaf.featureTypes) {
+                            leaf.featureTypes.forEach(ft => {
+                                const itemCard = document.createElement('div');
+                                itemCard.className = 'catalog-item-card';
+                                itemCard.innerHTML = `
+                                    <div style="font-weight:600; color:#333;">${ft.name}</div>
+                                    <div style="font-size:11px; color:#888;">${ft.dfdd}</div>
+                                `;
+                                itemCard.onclick = () => {
+                                    selectedFeatureId = ft.id;
+                                    // Visual feedback
+                                    document.querySelectorAll('.catalog-item-card').forEach(c => {
+                                        c.style.borderColor = '#eaddcf';
+                                        c.style.background = '#fbf7f0';
+                                    });
+                                    itemCard.style.borderColor = '#7f5539';
+                                    itemCard.style.background = '#fff';
+                                };
+                                container.appendChild(itemCard);
+                            });
+                        }
+                    });
+                }
+            }
+        }
+
+        // --- STEP 2: ATTRIBUTES (With Multiplicity & Geometry) ---
+        // --- ATTRIBUTE ANALYSIS HELPER ---
+        function getAttributeDetails(attr) {
+            let typeStr = 'Unknown';
+            let domainValues = [];
+
+            if (attr.type && attr.type.attributes) {
+                // Look for 'value' attribute which usually holds the actual type info
+                const valueAttr = attr.type.attributes.find(a => a.name === 'value' || a.name === 'valueOrReason');
+
+                if (valueAttr) {
+                    // Check if it's a valueOrReason wrapper
+                    if (valueAttr.type && valueAttr.type.includes('Reason')) {
+                        // Drill down one more level if possible
+                        if (valueAttr.attributes) {
+                            const realValue = valueAttr.attributes.find(a => a.name === 'value');
+                            if (realValue) {
+                                typeStr = realValue.sType || realValue.type;
+                                if (realValue.attributes) domainValues = realValue.attributes;
+                            }
+                        }
+                    } else {
+                        typeStr = valueAttr.sType || valueAttr.type;
+                        if (valueAttr.attributes) domainValues = valueAttr.attributes;
+                    }
+                } else {
+                    // Fallback to direct type if structure matches
+                    typeStr = attr.type.sType || attr.type.type;
+                    if (attr.type.attributes) domainValues = attr.type.attributes;
+                }
+            }
+
+            // Clean up type string
+            if (typeof typeStr === 'string') {
+                if (typeStr.includes('Integer')) typeStr = 'Tamsayı (Integer)';
+                else if (typeStr.includes('Boolean')) typeStr = 'Mantıksal (Boolean)';
+                else if (typeStr.includes('Real')) typeStr = 'Ondalıklı (Real)';
+                else if (typeStr.includes('String') || typeStr.includes('Character')) typeStr = 'Metin (String)';
+                else if (typeStr.includes('Enumeration')) typeStr = 'Liste (Enum)';
+                // Clean up artifact names
+                typeStr = typeStr.replace(/Meta$/, '').replace(/Reason$/, '');
+            }
+
+            return { type: typeStr, domain: domainValues };
+        }
+
+        // --- STEP 2: ATTRIBUTES (With Multiplicity & Geometry) ---
+        function renderAttributeStep() {
+            const container = document.getElementById('attributeSelection');
+            const item = allFeatures.find(f => f.id === selectedFeatureId);
+
+            container.innerHTML = `
+                <div style="text-align:center; margin-bottom:20px;">
+                    <h2 style="color:#7f5539;">${item.name}</h2>
+                    <p style="color:#666; font-size:13px;">${item.definition || ''}</p>
+                </div>
+                <div id="attrGrid" style="display:grid; grid-template-columns: 1fr; gap:10px;"></div>
+            `;
+
+            const grid = document.getElementById('attrGrid');
+
+            // 1. Geometry Options (Pseudo-attributes)
+            if (item.geometry) {
+                const geomMap = { 'P': 'Point (Nokta)', 'C': 'Curve (Çizgi)', 'S': 'Surface (Yüzey)' };
+                // Check which geometries are available
+                ['P', 'C', 'S'].forEach(gCode => {
+                    if (item.geometry.includes(gCode)) {
+                        const geomLabel = geomMap[gCode] || gCode;
+
+                        // Geometry is usually single? Or can we have multiple Points? 
+                        // User said: "Quantity will be multiplicity... Geometry features should also be selectable here"
+                        // So I will treat them exactly like attributes with multiplicity.
+
+                        grid.innerHTML += createAttributeRow(
+                            `geom_${gCode}`,
+                            `Geometri: ${geomLabel}`,
+                            'Bu özellik için tanımlı geometri tipi.',
+                            true,
+                            'Geometri',
+                            []
+                        );
+                    }
+                });
+            }
+
+            // 2. Standard Attributes
+            if (item.attributes && item.attributes.length > 0) {
+                item.attributes.forEach(attr => {
+                    const details = getAttributeDetails(attr);
+                    grid.innerHTML += createAttributeRow(
+                        attr.id,
+                        attr.name,
+                        attr.definition,
+                        true,
+                        details.type,
+                        details.domain
+                    );
+                });
+            } else if (!item.geometry) {
+                grid.innerHTML += '<div style="text-align:center; color:#999;">Bu özellik için tanımlı nitelik yok.</div>';
+            }
+        }
+
+        function createAttributeRow(id, name, desc, isChecked = true, typeLabel = '', domainValues = []) {
+            let domainHtml = '';
+            if (domainValues && domainValues.length > 0) {
+                const valuesList = domainValues
+                    .filter(d => d.name !== 'other' && d.name !== 'notApplicable' && d.name !== 'noInformation')
+                    .map(d => `<span style="background:#f5f5f5; color:#666; padding:2px 5px; border-radius:3px; font-size:10px; margin-right:4px; display:inline-block; margin-bottom:2px;">${d.name}</span>`)
+                    .join('');
+
+                if (valuesList) {
+                    domainHtml = `<div style="margin-top:6px; line-height:1.4;">${valuesList}</div>`;
+                }
+            }
+
+            return `
+                <div class="attribute-card" style="display:grid; grid-template-columns: 1fr auto; gap:10px; align-items:start; padding:10px; border:1px solid #eee; border-radius:6px; margin-bottom:8px; background:#fff;">
+                    
+                    <!-- LEFT: Checkbox + Info -->
+                    <div style="display:flex; gap:10px; align-items:start;">
+                        <input type="checkbox" class="attr-checkbox" data-id="${id}" ${isChecked ? 'checked' : ''} onchange="toggleMultiplicity(this, '${id}')" style="margin-top:4px;">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <div class="attr-title" style="font-weight:600; color:#333;">${name}</div>
+                                ${typeLabel ? `<span style="font-size:10px; background:#e6f7ff; color:#1890ff; padding:1px 6px; border-radius:4px; white-space:nowrap;">${typeLabel}</span>` : ''}
+                            </div>
+                            <div style="font-size:11px; color:#999; margin-top:2px;">${desc || ''}</div>
+                            ${domainHtml}
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Multiplicity -->
+                    <div style="display:flex; align-items:center; gap:5px; padding-left:10px; border-left:1px solid #eee; margin-left:5px; height:100%; min-width:80px; justify-content:center;">
+                        <span style="font-size:12px; color:#666; white-space:nowrap;">Adet:</span>
+                        <input type="number" id="mult_${id}" class="ant-input attr-multiplicity" value="1" min="0" style="width:60px; padding:4px; text-align:center;" ${isChecked ? '' : 'disabled'}>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleMultiplicity(checkbox, id) {
+            const input = document.getElementById(`mult_${id}`);
+            if (input) {
+                input.disabled = !checkbox.checked;
+                if (!checkbox.checked) input.value = 1; // Reset on uncheck
+            }
+        }
+
+        // --- SAVE / LOAD ---
+        function saveFinalSelection() {
+            const item = allFeatures.find(f => f.id === selectedFeatureId);
+
+            // Collect selected attributes with their multiplicity
+            const selectedAttrs = [];
+
+            document.querySelectorAll('.attr-checkbox:checked').forEach(cb => {
+                const id = cb.getAttribute('data-id');
+                const qtyInput = document.getElementById(`mult_${id}`);
+                const qty = qtyInput ? parseInt(qtyInput.value) || 1 : 1;
+
+                // Check if it is a geometry pseudo-attribute
+                if (id.startsWith('geom_')) {
+                    selectedAttrs.push({
+                        id: id,
+                        type: 'geometry',
+                        code: id.replace('geom_', ''), // P, C, S
+                        name: 'Geometri: ' + (id.includes('P') ? 'Nokta' : id.includes('C') ? 'Çizgi' : 'Yüzey'),
+                        multiplicity: qty
+                    });
+                } else {
+                    // Regular attribute
+                    // Find name from item.attributes
+                    const attrDef = item.attributes.find(a => a.id === id);
+                    selectedAttrs.push({
+                        id: id,
+                        type: 'attribute',
+                        name: attrDef ? attrDef.name : id,
+                        multiplicity: qty
+                    });
+                }
+            });
+
+            selections.set(item.id, {
+                item: item,
+                selectedAttributes: selectedAttrs
+            });
+
+            saveSelections();
+            renderSidebar();
+        }
+
+        function saveSelections() {
+            const dataToSave = Array.from(selections.entries()).map(([id, val]) => ({
+                id: id,
+                selectedAttributes: val.selectedAttributes
+            }));
+            localStorage.setItem('kabart_selections_v3', JSON.stringify(dataToSave));
+        }
+
+        function loadSelections() {
+            const saved = localStorage.getItem('kabart_selections_v3');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    parsed.forEach(p => {
+                        const item = allFeatures.find(f => f.id === p.id);
+                        if (item) {
+                            selections.set(p.id, {
+                                item: item,
+                                selectedAttributes: p.selectedAttributes || []
+                            });
+                        }
+                    });
+                    renderSidebar();
+                } catch (e) { console.log(e); }
+            }
+        }
+
+        // --- SIDEBAR (Render) ---
+        function renderSidebar() {
+            const container = document.getElementById('selectionList');
+            container.innerHTML = '';
+
+            if (selections.size === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center; margin-top: 20px;">Henüz seçim yapılmadı.</p>';
+                return;
+            }
+
+            const groups = {};
+            selections.forEach(val => {
+                const groupName = val.item._parentNode || 'Diğer';
+                if (!groups[groupName]) groups[groupName] = [];
+                groups[groupName].push(val);
+            });
+
+            Object.keys(groups).sort().forEach(groupName => {
+                const groupHeader = document.createElement('div');
+                groupHeader.style.padding = '10px 10px 5px 10px';
+                groupHeader.style.fontWeight = 'bold';
+                groupHeader.style.color = '#fff';
+                groupHeader.style.background = '#a68a64';
+                groupHeader.style.borderBottom = '1px solid #f0f0f0';
+                groupHeader.style.marginTop = '10px';
+                groupHeader.innerText = groupName;
+                container.appendChild(groupHeader);
+
+                groups[groupName].forEach(val => {
+                    const div = document.createElement('div');
+                    div.className = 'selected-item';
+                    div.style.flexDirection = 'column';
+                    div.style.alignItems = 'stretch';
+                    div.style.cursor = 'default';
+
+                    // 1. Header: Feature Name + Delete Feature Btn
+                    const headerRow = document.createElement('div');
+                    headerRow.style.display = 'flex';
+                    headerRow.style.justifyContent = 'space-between';
+                    headerRow.style.alignItems = 'center';
+                    headerRow.style.marginBottom = '5px';
+                    headerRow.style.cursor = 'pointer';
+                    headerRow.onclick = () => showDetail(val.item);
+
+                    headerRow.innerHTML = `
+                         <div>
+                            <div style="font-weight: 500; font-size:14px;">${val.item.name}</div>
+                            <div style="font-size: 11px; color: #888;">${val.item.dfdd}</div>
+                         </div>
+                         <button class="ant-btn ant-btn-sm ant-btn-danger" style="font-size:10px; padding:0 5px; height:20px;" onclick="removeSelection('${val.item.id}', event)" title="Sınıfı Sil">Sil</button>
+                    `;
+                    div.appendChild(headerRow);
+
+                    // 2. Geometries List (Granular Deletion)
+                    const geometries = val.selectedAttributes.filter(a => a.type === 'geometry');
+                    if (geometries.length > 0) {
+                        const geoContainer = document.createElement('div');
+                        geoContainer.style.display = 'flex';
+                        geoContainer.style.flexWrap = 'wrap';
+                        geoContainer.style.gap = '5px';
+
+                        geometries.forEach(geo => {
+                            const chip = document.createElement('span');
+                            chip.style.background = '#f0f2f5';
+                            chip.style.border = '1px solid #d9d9d9';
+                            chip.style.borderRadius = '4px';
+                            chip.style.padding = '2px 6px';
+                            chip.style.fontSize = '11px';
+                            chip.style.display = 'flex';
+                            chip.style.alignItems = 'center';
+                            chip.style.gap = '4px';
+                            chip.style.cursor = 'default';
+
+                            // Name parsing: "Geometri: Nokta" -> "Nokta"
+                            const shortName = geo.name.split(': ')[1] || geo.name;
+                            const countLabel = geo.multiplicity > 1 ? ` <span style="color:#1890ff; font-weight:bold;">x${geo.multiplicity}</span>` : '';
+
+                            chip.innerHTML = `
+                                <span>${shortName}${countLabel}</span>
+                                <span style="font-weight:bold; color:#ff4d4f; cursor:pointer;" onclick="removeGeometry('${val.item.id}', '${geo.id}', event)">×</span>
+                            `;
+                            geoContainer.appendChild(chip);
+                        });
+                        div.appendChild(geoContainer);
+                    } else {
+                        const warning = document.createElement('div');
+                        warning.style.fontSize = '10px';
+                        warning.style.color = '#faad14';
+                        warning.innerText = 'Geometri seçilmedi';
+                        div.appendChild(warning);
+                    }
+
+                    // 3. Attribute Count
+                    const attrCount = val.selectedAttributes.filter(a => a.type !== 'geometry').length;
+                    if (attrCount > 0) {
+                        const countDiv = document.createElement('div');
+                        countDiv.style.fontSize = '10px';
+                        countDiv.style.color = '#1890ff';
+                        countDiv.style.marginTop = '4px';
+                        countDiv.onclick = () => showDetail(val.item);
+                        countDiv.style.cursor = 'pointer';
+                        countDiv.innerText = `+ ${attrCount} Nitelik`;
+                        div.appendChild(countDiv);
+                    }
+
+                    container.appendChild(div);
+                });
+            });
+        }
+
+        function removeSelection(id, event) {
+            if (event) event.stopPropagation();
+            selections.delete(id);
+            saveSelections();
+            renderSidebar();
+            document.getElementById('detailView').innerHTML = `
+                <h2 style="color: #ccc;">Seçim Yapınız</h2>
+                <p>Detaylarını görmek için soldaki listeden bir öğeye tıklayın.</p>
+            `;
+        }
+
+        function removeGeometry(itemId, geoId, event) {
+            if (event) event.stopPropagation();
+            const record = selections.get(itemId);
+            if (record) {
+                record.selectedAttributes = record.selectedAttributes.filter(a => a.id !== geoId);
+                selections.set(itemId, record);
+                saveSelections();
+                renderSidebar();
+                // Optionally refresh detail view if it's the current one
+                // showDetail(record.item); 
+            }
+        }
+
+        function showDetail(item) {
+            const record = selections.get(item.id);
+            const container = document.getElementById('detailView');
+
+            let contentHtml = '';
+            if (record && record.selectedAttributes && record.selectedAttributes.length > 0) {
+                contentHtml = '<div style="margin-top:20px;"><h3>Seçilen Nitelikler ve Çokluk (Multiplicity)</h3><div class="list-group">';
+
+                record.selectedAttributes.forEach(attr => {
+                    const badgeColor = attr.type === 'geometry' ? '#7f5539' : '#1890ff';
+                    contentHtml += `
+                    <div style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #eee; align-items:center;">
+                        <div>
+                            <span style="background:${badgeColor}; color:white; font-size:10px; padding:2px 6px; border-radius:4px; margin-right:5px;">${attr.type === 'geometry' ? 'GEO' : 'ATTR'}</span>
+                            <span style="font-weight:500;">${attr.name}</span>
+                        </div>
+                        <div style="background:#f0f2f5; padding:2px 8px; border-radius:4px; font-weight:bold; color:#333;">
+                            x${attr.multiplicity}
+                        </div>
+                    </div>
+                   `;
+                });
+
+                contentHtml += '</div></div>';
+            } else {
+                contentHtml = '<p style="color:#999; margin-top:20px;">Nitelik seçilmedi.</p>';
+            }
+
+            container.innerHTML = `
+                <div style="text-align: left;">
+                    <h1>${item.name}</h1>
+                    <span style="background:#fff7e6; color:#874d00; padding:4px 8px; border-radius:4px;">${item.dfdd}</span>
+                    <p style="margin-top:20px;">${item.definition || 'Tanım bulunamadı.'}</p>
+                    <hr>
+                    ${contentHtml}
+                </div>
+            `;
+        }
+
+        function exportData() {
+            if (selections.size === 0) { alert("Veri yok!"); return; }
+            const data = [];
+            selections.forEach(val => {
+                data.push({
+                    featureName: val.item.name,
+                    featureCode: val.item.dfdd,
+                    selectedAttributes: val.selectedAttributes.map(a => ({
+                        type: a.type,
+                        id: a.id,
+                        name: a.name,
+                        multiplicity: a.multiplicity
+                    }))
+                });
+            });
+            const content = JSON.stringify(data, null, 2);
+            const blob = new Blob([content], { type: "application/json" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "kabart_secimler_v3.json";
+            link.click();
+        }
+
+        // --- README MODAL ---
+        function openReadme() {
+            document.getElementById('readmeModal').style.display = 'flex';
+        }
+
+        function closeReadme() {
+            document.getElementById('readmeModal').style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>
+```
